@@ -1,0 +1,178 @@
+/* Paper Strips, a theme for YouTube Music in Pear Desktop.
+   One rule: whatever is live (the open page, the playing song, the current lyric) is a strip of cut
+   paper. The rest stays dark, so Album Color Theme and the window's transparency show through. */
+
+:root {
+  /* The paper picks up a little of the album colour that Album Color Theme sets. */
+  --strip-paper: color-mix(in srgb, #efeade 88%, rgb(var(--ytmusic-album-color, 150, 140, 130)));
+  --strip-ink: #1a1613;
+  --strip-ink-soft: #1a1613cc;
+  --strip-gothic: 'Franklin Gothic Medium', Roboto, sans-serif;
+  /* Long edges cut with scissors, short ends torn. */
+  --strip-cut: polygon(
+    3px 2px, 100% 0, calc(100% - 4px) 14%, calc(100% - 1px) 29%, calc(100% - 5px) 43%,
+    calc(100% - 2px) 58%, calc(100% - 6px) 74%, calc(100% - 2px) 88%, calc(100% - 4px) 100%,
+    1px calc(100% - 1px), 4px 84%, 0 69%, 5px 52%, 1px 37%, 4px 20%
+  );
+
+  --lyrics-font-family: var(--strip-gothic) !important;
+  --lyrics-inactive-opacity: 0.45 !important;
+  --lyrics-active-font-weight: 400 !important;
+  --glow-color: transparent !important;
+}
+
+/* ---- Strips: the open page and the playing song ---- */
+
+html body #guide-renderer ytmusic-guide-entry-renderer[active] tp-yt-paper-item#item,
+html body ytmusic-player-queue-item[selected],
+html body ytmusic-responsive-list-item-renderer:is([play-button-state='playing'], [play-button-state='paused'], [play-button-state='loading']) {
+  background: var(--strip-paper) !important;
+  border-radius: 0 !important;
+  border-color: transparent !important;
+  clip-path: var(--strip-cut);
+  outline-offset: -4px;
+  --ytmusic-text-primary: var(--strip-ink);
+  --ytmusic-text-secondary: var(--strip-ink-soft);
+  --yt-endpoint-color: var(--strip-ink-soft);
+  --yt-endpoint-hover-color: var(--strip-ink);
+  --yt-endpoint-visited-color: var(--strip-ink-soft);
+  --iron-icon-fill-color: var(--strip-ink);
+  --yt-spec-text-primary: var(--strip-ink);
+  --yt-spec-text-secondary: var(--strip-ink-soft);
+}
+html body #guide-renderer ytmusic-guide-entry-renderer[active] tp-yt-paper-item#item {
+  rotate: -0.7deg;
+}
+
+html body #guide-renderer ytmusic-guide-entry-renderer[active] :is(.title, .guide-icon, yt-icon),
+html body ytmusic-player-queue-item[selected] .song-title,
+html body ytmusic-responsive-list-item-renderer:is([play-button-state='playing'], [play-button-state='paused'], [play-button-state='loading']) .title-column .title :is(a, span),
+html body ytmusic-responsive-list-item-renderer:is([play-button-state='playing'], [play-button-state='paused'], [play-button-state='loading']) .title-column .title {
+  color: var(--strip-ink) !important;
+  fill: var(--strip-ink) !important;
+}
+html body #guide-renderer ytmusic-guide-entry-renderer[active] .subtitle,
+html body ytmusic-player-queue-item[selected] :is(.byline, .duration, .byline a, .badges yt-icon).ytmusic-player-queue-item,
+html body ytmusic-player-queue-item[selected] .byline :is(a, span),
+html body ytmusic-responsive-list-item-renderer:is([play-button-state='playing'], [play-button-state='paused'], [play-button-state='loading']) :is(.secondary-flex-columns, .fixed-columns, .tertiary-column, .badges, .menu) :is(a, span, yt-icon, yt-formatted-string, button) {
+  color: var(--strip-ink-soft) !important;
+  fill: var(--strip-ink-soft) !important;
+}
+
+html body ytmusic-responsive-list-item-renderer:is([play-button-state='playing'], [play-button-state='paused'], [play-button-state='loading']) .secondary-flex-columns {
+  color: var(--strip-ink-soft) !important;
+}
+
+/* ---- Lyrics: the current line is made of cut-out words ---- */
+
+html body .synced-line.current .text-lyrics > span > span {
+  color: var(--strip-ink) !important;
+  background: var(--strip-paper);
+  padding: 0 0.1em 0 0.2em;
+  margin: 0.06em 0.04em 0.06em 0;
+  clip-path: polygon(0 5%, 98% 0, 100% 96%, 2% 100%);
+  text-shadow: none !important;
+}
+html body .synced-line.current .text-lyrics > span > span:nth-child(3n + 2) {
+  rotate: -1.6deg;
+  clip-path: polygon(2% 0, 100% 6%, 98% 100%, 0 94%);
+}
+html body .synced-line.current .text-lyrics > span > span:nth-child(4n + 3) {
+  rotate: 1.3deg;
+}
+html body .synced-line.current .text-lyrics > span > span:nth-child(5n + 4) {
+  color: var(--strip-paper) !important;
+  background: color-mix(in srgb, rgb(var(--ytmusic-album-color-dark, 90, 30, 30)) 65%, #000);
+}
+
+/* ---- Type ---- */
+
+html body :is(ytmusic-carousel-shelf-basic-header-renderer, ytmusic-responsive-header-renderer h1, ytmusic-shelf-renderer) .title,
+html body #guide-renderer ytmusic-guide-entry-renderer .title,
+html body ytmusic-player-bar .title.ytmusic-player-bar {
+  font-family: var(--strip-gothic) !important;
+  font-weight: 400 !important;
+}
+html body #guide-renderer ytmusic-guide-entry-renderer:not([is-primary]) .title {
+  font-size: 15px;
+}
+html body #player-page tp-yt-paper-tab {
+  text-transform: none !important;
+  font: 400 16px var(--strip-gothic) !important;
+}
+html body #player-page tp-yt-paper-tabs #selectionBar {
+  height: 3px !important;
+  background: var(--strip-paper) !important;
+  border: 0 !important;
+}
+
+/* ---- Covers: printed photos with square corners ---- */
+
+html body :is(ytmusic-two-row-item-renderer:not([thumbnail-crop='MUSIC_THUMBNAIL_CROP_CIRCLE']) .image, ytmusic-responsive-list-item-renderer .thumbnail, ytmusic-player-queue-item .thumbnail):not([thumbnail-crop='MUSIC_THUMBNAIL_CROP_CIRCLE']) {
+  border-radius: 2px !important;
+}
+html body ytmusic-responsive-header-renderer:not(:has([thumbnail-crop='MUSIC_THUMBNAIL_CROP_CIRCLE'])) .thumbnail #img,
+html body ytmusic-player:not([video-mode]) #song-image #thumbnail #img {
+  border-radius: 0 !important;
+  box-sizing: border-box;
+  border: 8px solid var(--strip-paper);
+}
+html body ytmusic-responsive-header-renderer:not(:has([thumbnail-crop='MUSIC_THUMBNAIL_CROP_CIRCLE'])) .thumbnail #img,
+html body ytmusic-player:not([video-mode]):not([player-ui-state='FULLSCREEN']) #song-image {
+  rotate: -0.8deg;
+}
+/* Its grey box would show at the corners of the tilted cover. */
+html body ytmusic-player:not([video-mode]):not([player-ui-state='FULLSCREEN']) {
+  background: transparent !important;
+}
+html body ytmusic-carousel #items {
+  border-radius: 0 !important;
+}
+
+/* ---- Legibility and noise ---- */
+
+/* Selected chips and white buttons had grey text on white. */
+html body ytmusic-chip-cloud-chip-renderer:is([is-selected], [chip-style='STYLE_PRIMARY']) a,
+html body ytmusic-queue-header-renderer ytmusic-chip-cloud-chip-renderer a {
+  background: var(--strip-paper) !important;
+}
+html body ytmusic-chip-cloud-chip-renderer:is([is-selected], [chip-style='STYLE_PRIMARY']) :is(.text, yt-icon),
+html body ytmusic-queue-header-renderer ytmusic-chip-cloud-chip-renderer :is(.text, yt-icon) {
+  color: var(--strip-ink) !important;
+  fill: var(--strip-ink) !important;
+}
+html body ytmusic-responsive-header-renderer ytmusic-play-button-renderer {
+  --ytmusic-play-button-icon-color: var(--strip-ink) !important;
+  background: var(--strip-paper) !important;
+}
+html body ytmusic-responsive-header-renderer ytmusic-play-button-renderer yt-icon {
+  color: var(--strip-ink) !important;
+  fill: var(--strip-ink) !important;
+}
+
+/* The page scrolls behind the player bar; keep its text from showing through. */
+html body ytmusic-player-bar {
+  background: color-mix(in srgb, rgb(var(--ytmusic-album-color-dark, 24, 20, 18)) 28%, #0e0c0bf2) !important;
+}
+
+/* Playlist votes and the thumbs on every row only show up when you point at the row. */
+html body ytmusic-responsive-list-item-renderer :is(engagement-bar-view-model, ytmusic-like-button-renderer) {
+  opacity: 0;
+}
+html body ytmusic-responsive-list-item-renderer:is(:hover, :focus-within) :is(engagement-bar-view-model, ytmusic-like-button-renderer) {
+  opacity: 1;
+}
+html body ytmusic-responsive-list-item-renderer .badges:not(:empty) {
+  margin-right: 4px;
+}
+html body ytmusic-player-queue-item {
+  border-bottom-color: transparent !important;
+}
+html body ytmusic-app-layout::-webkit-scrollbar-thumb {
+  background-color: #ffffff38;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .synced-line.current .text-lyrics > span > span { animation: none !important; }
+}
