@@ -69,9 +69,10 @@
     busy = true;
     const [added, liked] = await Promise.allSettled([addTo(playlist, videoId), like(videoId)]);
     busy = false;
+    window.pearForgetPages?.();
     for (const { reason } of [added, liked]) if (reason) console.warn('[pear-hotkeys]', reason);
     toast([
-      added.status === 'fulfilled' ? added.value : `Could not add to ${playlist.name} (${added.reason?.message ?? added.reason})`,
+      added.status === 'fulfilled' ? added.value : `Could not add to ${playlist.name} (${added.reason?.message ?? 'YouTube did not answer'})`,
       liked.status === 'fulfilled' ? liked.value : 'could not like it',
     ].join(', '));
   };
@@ -103,6 +104,54 @@
     tp-yt-iron-dropdown:has(ytmusic-menu-popup-renderer) * { scrollbar-width: none !important; }
   `);
   document.adoptedStyleSheets.push(menuStyle);
+
+  // Resting the mouse on a sidebar entry loads that page, so that a click finds it ready: preload.cjs
+  // remembers the answer.
+  let hovered;
+  let hoverTimer;
+  document.addEventListener('pointerover', ({ target }) => {
+    const entry = target.closest?.('#guide-renderer ytmusic-guide-entry-renderer');
+    if (entry === hovered) return;
+    hovered = entry;
+    clearTimeout(hoverTimer);
+    const id = entry?.data?.navigationEndpoint?.browseEndpoint?.browseId;
+    if (/^VL|^FEmusic_home$/.test(id)) hoverTimer = setTimeout(() => window.pearPreload?.(id, () => request('/browse', { browseId: id })), 80);
+  });
+
+  // The page loads more songs once the invisible end of the list has been on screen. Fast scrolling
+  // jumps over it, and the list then stays stuck. So this puts the end on screen well before that.
+  const AHEAD = 1600; // pixels below the window
+  const endOfList = () => [...document.querySelectorAll('ytmusic-playlist-shelf-renderer ytmusic-continuation-item-renderer')]
+    .find((end) => end.closest('ytmusic-playlist-shelf-renderer').offsetHeight > 0);
+  let loadingAhead = false;
+  window.pearLoadAhead = async () => {
+    if (loadingAhead) return;
+    loadingAhead = true;
+    let last;
+    for (let tries = 0; tries < 80; tries += 1) { // about 5 s without an answer, then the next scroll tries again
+      const end = endOfList();
+      const token = end?.data?.continuationEndpoint?.continuationCommand?.token;
+      if (!token) break;
+      if (token !== last) {
+        end.style.cssText = '';
+        if (end.getBoundingClientRect().top > window.innerHeight + AHEAD) break;
+        end.style.cssText = 'position: fixed; top: 50%; left: 50%; width: 1px; height: 1px;';
+        last = token;
+        tries = 0;
+      }
+      await sleep(60);
+    }
+    const end = endOfList();
+    if (end) end.style.cssText = '';
+    loadingAhead = false;
+  };
+  let scrollTimer;
+  document.addEventListener('scroll', () => {
+    scrollTimer ??= setTimeout(() => {
+      scrollTimer = undefined;
+      window.pearLoadAhead();
+    }, 50);
+  }, { capture: true, passive: true });
 
   // Hides the In-App Menu title bar in full screen, in place of the slow rule preload.cjs removes.
   const barStyle = new CSSStyleSheet();

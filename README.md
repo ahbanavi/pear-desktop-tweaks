@@ -6,7 +6,7 @@ My additions to [Pear Desktop](https://github.com/pear-devs/pear-desktop), the Y
 - **Sidebar:** playlist covers, and the hotkey playlists stay at the top.
 - **Lyrics:** the official [Better Lyrics](https://github.com/better-lyrics/better-lyrics) extension, with word-by-word timing.
 - **Theme:** [Dynamic Background](https://github.com/chengggit/YouTube-Music-Dynamic-Theme), plus `dynamic-extras.css`, which gives it the blurred cover of the current song and the lyrics style of its browser version.
-- **Speed:** opening a playlist took over 2 s of restyling and now takes about 0.05 s. See [Speed](#speed).
+- **Speed:** a playlist shows its songs in under 1 s instead of 1.8 s, and in about 0.25 s when you point at it first or have just been there. See [Speed](#speed).
 - **Small things:** YouTube Music's own icon in the taskbar and tray, and no white scrollbars in song menus.
 
 ## Install
@@ -33,8 +33,8 @@ The new name has to contain `app.asar`: the app finds its icons by that text.
 | File | What it does |
 |---|---|
 | `loader.mjs` | Starts first: icons, Better Lyrics, `preload.cjs`, `hotkeys.js`, then the app |
-| `preload.cjs` | Runs before the page and keeps the slow style rules out |
-| `hotkeys.js` | Runs in the page: hotkeys, sidebar, the cover for the theme |
+| `preload.cjs` | Runs before the page: keeps slow style rules out, remembers pages, hands out playlists in small parts |
+| `hotkeys.js` | Runs in the page: hotkeys, sidebar, the cover for the theme, preloading |
 | `playlists.json` | Your playlists and their keys. Not in the repo |
 | `install.ps1` | Installs, or removes with `-Remove` |
 | `better-lyrics.ps1` | Downloads the extension and checks its hash |
@@ -43,6 +43,27 @@ The new name has to contain `app.asar`: the app finds its icons by that text.
 Whether it loaded is in `%APPDATA%\YouTube Music\hotkeys.log`.
 
 ## Speed
+
+Times are from one PC, with the theme, Better Lyrics and five plugins on.
+
+| Opening a playlist | Before | Now |
+|---|---|---|
+| Songs visible, first visit | 1.8 s | 0.75 to 1 s |
+| Songs visible, after pointing at it or going back | 1.7 s | 0.15 to 0.3 s |
+| Longest freeze | 1 s | 0.2 s |
+
+"Before" is with the style rules below already fixed. They cost another 2 s per playlist.
+
+### Pages
+
+YouTube Music asks for a playlist again at every visit, then builds 100 rows of about 200 elements each in one go.
+
+- **Pages are remembered** for 5 minutes, for playlists and Home. Liking a song or editing a playlist in the app clears them. A change made on another device can take those 5 minutes to show.
+- **Pointing at a sidebar entry** loads it, so a click finds it ready.
+- **Rows come in small parts:** 14 at first, then 10 at a time as you scroll, through the page's own way of loading more songs.
+- **The end of a list is watched by `hotkeys.js`.** The page only loads more once the invisible end marker has been on screen. A fast scroll jumps over it, and then the list stays stuck.
+
+### Style rules
 
 A style rule that starts with a whole-page element and `:has(...)` makes the browser restyle the entire app at every change, over 100 times per opened playlist. There were three:
 
