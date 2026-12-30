@@ -6,7 +6,7 @@ My additions to [Pear Desktop](https://github.com/pear-devs/pear-desktop), the Y
 - **Sidebar:** playlist covers, and the hotkey playlists stay at the top.
 - **Lyrics:** the official [Better Lyrics](https://github.com/better-lyrics/better-lyrics) extension, with word-by-word timing.
 - **Theme:** [Dynamic Background](https://github.com/chengggit/YouTube-Music-Dynamic-Theme), plus `dynamic-extras.css`, which gives it the blurred cover of the current song and the lyrics style of its browser version.
-- **Speed:** a playlist shows its songs in under 1 s instead of 1.8 s, and in about 0.25 s when you point at it first or have just been there. See [Speed](#speed).
+- **Speed:** a playlist shows its songs in about 0.9 s instead of 2.2 s, and in 0.2 s when you have just been there. See [Speed](#speed).
 - **Small things:** YouTube Music's own icon in the taskbar and tray, and no white scrollbars in song menus.
 
 ## Install
@@ -44,15 +44,16 @@ Whether it loaded is in `%APPDATA%\YouTube Music\hotkeys.log`.
 
 ## Speed
 
-Times are from one PC, with the theme, Better Lyrics and five plugins on.
+The same test on one PC: Pear Desktop 3.12.1 with five of its plugins on, first as it comes, then with everything in this repo.
 
-| Opening a playlist | Before | Now |
+| | Original app | With this repo |
 |---|---|---|
-| Songs visible, first visit | 1.8 s | 0.75 to 1 s |
-| Songs visible, after pointing at it or going back | 1.7 s | 0.15 to 0.3 s |
-| Longest freeze | 1 s | 0.2 s |
-
-"Before" is with the style rules below already fixed. They cost another 2 s per playlist.
+| Playlist, first visit | 2.0 to 2.3 s | 0.8 to 1.0 s |
+| Playlist, pointed at for 0.3 s first | 1.8 to 2.2 s | 0.6 to 0.7 s |
+| Playlist, going back to it | 1.6 to 2.4 s | 0.2 s |
+| Home | 1.7 to 2.0 s | 0.2 s |
+| Longest freeze, playlist | 1.0 to 1.5 s | 0.1 to 0.2 s |
+| App start until the sidebar is there | 2.4 s | 2.5 s |
 
 ### Pages
 
