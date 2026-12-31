@@ -49,6 +49,19 @@ html .blyrics-container.blyrics-user-scrolling .blyrics--line {
   transition: filter 0.35s ease-in-out, opacity 0.2s ease;
 }
 
+/* Full screen on a small screen, such as a laptop: Better Lyrics makes its title and controls as wide
+   as the cover. Without room for both, the gap closes and the two keep resizing each other. So here
+   they share the width evenly. Wider windows have the room and stay as they are. */
+@media (max-width: 1850px) {
+  html ytmusic-player-page[player-fullscreened]:not([video-mode], [blyrics-video-mode], [blyrics-dfs], [blyrics-karaoke]) #main-panel {
+    gap: 40px;
+  }
+  html ytmusic-player-page[player-fullscreened]:not([video-mode], [blyrics-video-mode], [blyrics-dfs], [blyrics-karaoke]) #main-panel > :is(#player, #blyrics-fs-column) {
+    flex: none !important;
+    width: min(400px, 50% - 20px) !important;
+  }
+}
+
 @font-face {
   font-family: 'Inter';
   font-weight: 400 700;
