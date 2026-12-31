@@ -1,0 +1,32 @@
+cast-page.js is adapted from the pull request
+https://github.com/pear-devs/pear-desktop/pull/4815 by alpar-t (Pear Desktop, MIT License),
+and cast.mjs follows its approach. That pull request carries this notice:
+
+The Cast page shim, discovery, session transport, validation, and type declarations
+in `src/plugins/chromecast` are adapted from
+[`Venipa/ytmdesktop2`](https://github.com/Venipa/ytmdesktop2), commit
+`0e7879bf60416d85b09e3bdd39951e9c4882668c`.
+
+That repository's `LICENSE` file is CC0 1.0 Universal. Its root and app
+`package.json` files both say `MIT`. This build retains this source notice and
+the MIT permission notice below to honor the more restrictive interpretation.
+
+Copyright (c) Venipa/ytmdesktop2 contributors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

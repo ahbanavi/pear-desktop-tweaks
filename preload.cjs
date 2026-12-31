@@ -1,5 +1,7 @@
-// Runs before the page, in two parts.
-const { contextBridge } = require('electron');
+// Runs before the page, in three parts.
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
+const { readFileSync } = require('node:fs');
+const path = require('node:path');
 
 // 1. Slow style rules. A style rule that starts with a whole-page element and :has(...) makes the
 // browser restyle the entire app at every change: over 2 s per opened playlist instead of 0.04 s.
@@ -150,3 +152,24 @@ contextBridge.executeInMainWorld({
     };
   },
 });
+
+// 3. Casting: the bridge between cast-page.js in the page and cast.mjs in the app.
+if (location.hostname === 'music.youtube.com') {
+  let appId = '';
+  const ask = (action, handle, request) => ipcRenderer.invoke('pear-cast', action, { handle, ...request });
+  const unsupported = () => Promise.reject(new Error('Not supported')); // YouTube Music does not use these
+  contextBridge.exposeInMainWorld('pearCast', {
+    initialize: async (options) => { appId = options.appId; },
+    requestSession: () => ask('connect', undefined, { appId }),
+    sendMessage: (handle, namespace, data) => ask('send', handle, { namespace, data }),
+    setVolume: (handle, level) => ask('volume', handle, { level }),
+    setMuted: (handle, muted) => ask('mute', handle, { muted }),
+    stop: (handle) => ask('stop', handle),
+    leave: (handle) => ask('leave', handle),
+    confirmStop: (handle) => ask('confirmStop', handle),
+    loadMedia: unsupported,
+    queueLoad: unsupported,
+    onEvent: (listener) => { ipcRenderer.on('pear-cast-event', (_event, event) => listener(event)); },
+  });
+  webFrame.executeJavaScriptInIsolatedWorld(0, [{ code: readFileSync(path.join(__dirname, 'cast-page.js'), 'utf8') }]);
+}

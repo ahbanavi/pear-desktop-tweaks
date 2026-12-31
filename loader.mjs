@@ -16,6 +16,7 @@ const log = (text) => {
 
 let trayIcon = 'not replaced';
 let lyrics = 'not loaded';
+let castDevices = () => ['not loaded'];
 
 // Nothing here may stop the app itself from starting.
 try {
@@ -34,7 +35,7 @@ try {
     contents.on('dom-ready', () => {
       if (!contents.getURL().startsWith('https://music.youtube.com/')) return;
       contents.executeJavaScript(script).then(
-        (result) => log(`loaded: ${result}; tray icon ${trayIcon}; Better Lyrics ${lyrics}`),
+        (result) => log(`loaded: ${result}; tray icon ${trayIcon}; Better Lyrics ${lyrics}; cast devices: ${castDevices().join(', ') || 'none found'}`),
         (error) => log(`failed: ${error}`),
       );
     });
@@ -76,6 +77,11 @@ app.whenReady().then(async () => {
     if (contents.getURL().startsWith('https://music.youtube.com/')) contents.reload();
   }
 }).catch((error) => { lyrics = `failed: ${error}`; });
+
+app.whenReady().then(async () => {
+  const { startCast } = await import('./cast.mjs');
+  castDevices = startCast();
+}).catch((error) => { castDevices = () => [`failed: ${error}`]; });
 
 app.setAppPath(asar);
 const { main } = JSON.parse(readFileSync(path.join(asar, 'package.json'), 'utf8'));

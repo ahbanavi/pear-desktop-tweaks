@@ -5,6 +5,7 @@ My additions to [Pear Desktop](https://github.com/pear-devs/pear-desktop), the Y
 - **Hotkeys:** `Alt+1` and `Alt+2` add the current song to a playlist and like it, `Alt+P` opens the "Save to playlist" window. They work while the app has focus.
 - **Sidebar:** playlist covers, and the hotkey playlists stay at the top.
 - **Lyrics:** the official [Better Lyrics](https://github.com/better-lyrics/better-lyrics) extension, with word-by-word timing.
+- **Casting:** YouTube Music's own cast button works, for Google Cast speakers and TVs on your network. See [Casting](#casting).
 - **Theme:** [Dynamic Background](https://github.com/chengggit/YouTube-Music-Dynamic-Theme), plus `dynamic-extras.css`, which gives it the blurred cover of the current song and the lyrics style of its browser version.
 - **Speed:** a playlist shows its songs in about 0.9 s instead of 2.2 s, and in 0.2 s when you have just been there. See [Speed](#speed).
 - **Small things:** YouTube Music's own icon in the taskbar and tray, and no white scrollbars in song menus.
@@ -35,6 +36,8 @@ The new name has to contain `app.asar`: the app finds its icons by that text.
 | `loader.mjs` | Starts first: icons, Better Lyrics, `preload.cjs`, `hotkeys.js`, then the app |
 | `preload.cjs` | Runs before the page: keeps slow style rules out, remembers pages, hands out playlists in small parts |
 | `hotkeys.js` | Runs in the page: hotkeys, sidebar, the cover for the theme, preloading |
+| `cast.mjs` | Finds cast devices, connects to one and passes messages along |
+| `cast-page.js` | Gives the page the part of Chrome's cast API that YouTube Music uses |
 | `playlists.json` | Your playlists and their keys. Not in the repo |
 | `install.ps1` | Installs, or removes with `-Remove` |
 | `better-lyrics.ps1` | Downloads the extension and checks its hash |
@@ -76,6 +79,16 @@ A style rule that starts with a whole-page element and `:has(...)` makes the bro
 
 An element stays slow once such a rule has applied to it, so removing one from a running page shows no gain. If the app gets slow after an update, look for a new rule like these first.
 
+## Casting
+
+YouTube Music's page can cast by itself: it shows the button, sends the queue and stays in step with the device. It only needs a browser with Google Cast, which Electron does not have. `cast-page.js` offers the page the same functions as Chrome, and `cast.mjs` does the work behind them.
+
+- Click the cast button at the top right. With one device on the network it connects right away, with more it asks which one. Click it again to stop.
+- The device plays the music itself. Pause, skip, volume, jumping and Better Lyrics follow it.
+- A device that switches to another input ends the cast. A soundbar on a TV can do that when you change the volume with the TV's remote, so use the slider in the app.
+
+Tested with one device, a Samsung Q800F soundbar.
+
 ## Limits
 
 - Hotkeys and covers use YouTube Music's internal page code, so a change there can break them.
@@ -84,6 +97,7 @@ An element stays slow once such a rule has applied to it, so removing one from a
 ## Not mine
 
 - `theme\pear-ytm.css`: Dynamic Background 4.0.1 by chengggit, MIT. The lyrics styles in `dynamic-extras.css` are based on it too.
+- `cast-page.js`: adapted from [pear-desktop#4815](https://github.com/pear-devs/pear-desktop/pull/4815) by alpar-t, which builds on [ytmdesktop2](https://github.com/Venipa/ytmdesktop2) by Venipa. MIT.
 - The Inter font inside `dynamic-extras.css`: SIL Open Font License.
 - `icons\`: YouTube Music's logo, which belongs to Google.
 

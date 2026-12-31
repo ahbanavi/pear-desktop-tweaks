@@ -36,7 +36,7 @@ if (Test-Path "$res\app.asar") { Move-Asar 'app.asar' 'pear-app.asar' }
 if (-not (Test-Path "$res\pear-app.asar")) { throw 'Neither app.asar nor pear-app.asar found. Reinstall Pear Desktop.' }
 if (Test-Path "$res\app") { Remove-Item "$res\app" -Recurse -Force }
 New-Item -ItemType Directory "$res\app" | Out-Null
-Copy-Item "$PSScriptRoot\loader.mjs", "$PSScriptRoot\preload.cjs", "$PSScriptRoot\hotkeys.js" "$res\app" -Force
+Copy-Item "$PSScriptRoot\loader.mjs", "$PSScriptRoot\preload.cjs", "$PSScriptRoot\hotkeys.js", "$PSScriptRoot\cast.mjs", "$PSScriptRoot\cast-page.js" "$res\app" -Force
 if (Test-Path "$PSScriptRoot\playlists.json") { Copy-Item "$PSScriptRoot\playlists.json" "$res\app" }
 else { 'No playlists.json yet, so Alt+1 and Alt+2 do nothing. See the README.' }
 Copy-Item "$PSScriptRoot\icons", "$PSScriptRoot\better-lyrics" "$res\app" -Recurse -Force

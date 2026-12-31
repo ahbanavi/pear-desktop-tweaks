@@ -153,6 +153,43 @@
     }, 50);
   }, { capture: true, passive: true });
 
+  // Pear Desktop hides the cast button, because it cannot cast by itself. See cast.mjs.
+  if (window.pearCast) {
+    const castStyle = new CSSStyleSheet();
+    castStyle.replaceSync('ytmusic-nav-bar .right-content ytmusic-cast-button:not([hidden]) { display: block !important; }');
+    document.adoptedStyleSheets.push(castStyle);
+
+    // The page hands its song to the cast device, but then waits instead of playing it. And when a
+    // cast ends, it still shows the song as playing.
+    const silent = () => [...document.querySelectorAll('video')].every(({ paused }) => paused);
+    window.addEventListener('pear-cast-session', async ({ detail }) => {
+      const player = document.querySelector('#movie_player');
+      if (!player) return;
+      if (!detail.connected) {
+        await sleep(1000);
+        if (silent() && player.getPlayerState() === 1) player.pauseVideo();
+        return;
+      }
+      if (![1, 5].includes(player.getPlayerState())) return; // paused on purpose
+      const at = player.getCurrentTime();
+      const playing = async () => {
+        const from = player.getCurrentTime();
+        await sleep(1200);
+        return player.getCurrentTime() - from > 0.5;
+      };
+      if (!await waitFor(silent, 15000)) return;
+      await sleep(2500); // it plays by itself when the device already was
+      if (!window.__pearCastConnected || await playing()) return;
+      player.playVideo();
+      for (let tries = 0; at > 5 && tries < 8; tries += 1) {
+        if (await playing()) {
+          player.seekTo(at);
+          return;
+        }
+      }
+    });
+  }
+
   // Hides the In-App Menu title bar in full screen, in place of the slow rule preload.cjs removes.
   const barStyle = new CSSStyleSheet();
   barStyle.replaceSync(`
