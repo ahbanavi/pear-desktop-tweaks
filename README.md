@@ -8,6 +8,7 @@ My additions to [Pear Desktop](https://github.com/pear-devs/pear-desktop), the Y
 - **Casting:** YouTube Music's own cast button works, for Google Cast speakers and TVs on your network. See [Casting](#casting).
 - **Theme:** [Dynamic Background](https://github.com/chengggit/YouTube-Music-Dynamic-Theme), plus `dynamic-extras.css`, which gives it the blurred cover of the current song and the lyrics style of its browser version.
 - **Speed:** a playlist shows its songs in about 0.9 s instead of 2.2 s, and in 0.2 s when you have just been there. See [Speed](#speed).
+- **Offline start:** without internet, the app opens YouTube Music's stored home page with its "Go to downloads" button, instead of Pear's "Internet disconnected?" page.
 - **Small things:** YouTube Music's own icon in the taskbar and tray, and no white scrollbars in song menus.
 
 ## Install
@@ -33,7 +34,7 @@ The new name has to contain `app.asar`: the app finds its icons by that text.
 
 | File | What it does |
 |---|---|
-| `loader.mjs` | Starts first: icons, Better Lyrics, `preload.cjs`, `hotkeys.js`, then the app |
+| `loader.mjs` | Starts first: icons, Better Lyrics, `preload.cjs`, `hotkeys.js`, the offline start, then the app |
 | `preload.cjs` | Runs before the page: keeps slow style rules out, remembers pages, hands out playlists in small parts |
 | `hotkeys.js` | Runs in the page: hotkeys, sidebar, the cover for the theme, preloading |
 | `cast.mjs` | Finds cast devices, connects to one and passes messages along |

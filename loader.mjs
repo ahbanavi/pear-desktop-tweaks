@@ -32,6 +32,18 @@ try {
       css.replaceAll('ytmusic-app-layout:has(ytmusic-search-box[opened])', 'ytmusic-app-layout[pear-search-open]'),
       options,
     );
+    // Offline. YouTube Music opens from its own stored copy, but Pear swaps the whole window for its
+    // "Internet disconnected?" page when anything on the page fails to load, even a hidden frame. So it
+    // only hears about the page itself. And only the home page is stored: when another page cannot
+    // load, such as the last song at the start, the home page opens instead.
+    const on = contents.on.bind(contents);
+    contents.on = (name, listener) => on(name, name !== 'did-fail-load' ? listener : (...args) => {
+      const [, code, , url, isMainFrame] = args;
+      if (!isMainFrame) return;
+      const { origin, pathname } = URL.parse(url) ?? {};
+      if (code !== -3 && origin === 'https://music.youtube.com' && pathname !== '/') contents.loadURL(`${origin}/`).catch(() => {});
+      else listener(...args);
+    });
     contents.on('dom-ready', () => {
       if (!contents.getURL().startsWith('https://music.youtube.com/')) return;
       contents.executeJavaScript(script).then(
